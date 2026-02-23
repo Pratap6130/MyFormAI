@@ -1,11 +1,7 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-if (!apiKey) {
-  throw new Error("API key for Gemini AI is not set. Please add it in the environment variables.");
-}
-
-const genAI = new GoogleGenerativeAI(apiKey);
+const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
 const generationConfig = {
   temperature: 1,
@@ -26,6 +22,12 @@ const chatSessions = new Map();
 let activeModelName = null;
 
 const getChatSession = (modelName) => {
+  if (!genAI) {
+    const missingKeyError = new Error("Gemini API key is not configured.");
+    missingKeyError.code = "GEMINI_MISSING_API_KEY";
+    throw missingKeyError;
+  }
+
   if (!chatSessions.has(modelName)) {
     const model = genAI.getGenerativeModel({ model: modelName });
     const session = model.startChat({

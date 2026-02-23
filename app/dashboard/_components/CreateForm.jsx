@@ -136,6 +136,10 @@ function CreateForm() {
                 toast(retryAfterSeconds
                     ? `Gemini quota reached. Created a starter form instead. Try AI again in ~${retryAfterSeconds}s.`
                     : 'Gemini quota reached. Created a starter form instead.')
+            } else if (error?.code === 'GEMINI_MISSING_API_KEY') {
+                const fallbackForm = createFallbackFormJson(userInput);
+                await saveGeneratedForm(fallbackForm);
+                toast('Gemini API key is missing in deployment. Created a starter form instead.')
             } else {
                 toast('Failed to generate form. Please check Gemini model/API key and try again.')
             }
